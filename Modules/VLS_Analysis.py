@@ -29,9 +29,21 @@ def VLS_pixel_to_eV(pixel,pitch,order=1):
     pitch_diff = pitch_O-pitch
     pixel_shift = pitch_slope*pitch_diff
     pixel_calibrated = pixel + pixel_shift
-    nm_calibrated = calib_slope*pixel_calibrated + calib_intercept
+    nm_calibrated = (calib_slope*pixel_calibrated + calib_intercept)/order
     eV_calibrated = nm2eV(nm_calibrated)
     return eV_calibrated
+
+def fit_spectrum(spec,plot = False):
+    p0 = [np.max(spec),np.argmax(spec), 10,0]
+    try:
+        coeff,var = curve_fit(gauss,px,spec,p0 = p0)
+    except:
+        coeff = np.nan*np.ones(len(p0))
+    if plot:
+        
+        plt.plot(px,spec)
+        plt.plot(px,gauss(px,*coeff))
+    return coeff
 
 def merge_run_data(run_dats, runs):
     shot_keys = {'evc', 'pir', 'gmd', 'xgmd', 'andor_vls', 'step', 'x'}
